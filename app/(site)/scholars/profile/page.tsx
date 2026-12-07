@@ -1,8 +1,60 @@
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
+import { Info, Clock, BadgeCheck, XCircle, UserRound, Award } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import ScholarProfileForm from "@/components/ScholarProfileForm";
 import CertificateUploader from "@/components/CertificateUploader";
+import PageHeader from "@/components/PageHeader";
+import Reveal from "@/components/Reveal";
+
+type Tone = "info" | "pending" | "approved" | "rejected";
+
+const TONES: Record<Tone, { box: string; chip: string }> = {
+  info: {
+    box: "border-sky-200 bg-sky-50/80 text-sky-900",
+    chip: "bg-sky-100 text-sky-700",
+  },
+  pending: {
+    box: "border-amber-200 bg-amber-50/80 text-amber-900",
+    chip: "bg-amber-100 text-amber-700",
+  },
+  approved: {
+    box: "border-emerald-200 bg-emerald-50/80 text-emerald-900",
+    chip: "bg-emerald-100 text-emerald-700",
+  },
+  rejected: {
+    box: "border-red-200 bg-red-50/80 text-red-900",
+    chip: "bg-red-100 text-red-700",
+  },
+};
+
+function StatusBanner({
+  tone,
+  icon: Icon,
+  title,
+  children,
+}: {
+  tone: Tone;
+  icon: LucideIcon;
+  title: string;
+  children: React.ReactNode;
+}) {
+  const t = TONES[tone];
+  return (
+    <div className={`flex items-start gap-3 rounded-2xl border p-4 backdrop-blur ${t.box}`}>
+      <span
+        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${t.chip}`}
+      >
+        <Icon className="h-5 w-5" />
+      </span>
+      <div>
+        <p className="font-semibold">{title}</p>
+        <p className="mt-0.5 text-sm opacity-90">{children}</p>
+      </div>
+    </div>
+  );
+}
 
 export default async function ScholarProfilePage() {
   await connection();
@@ -63,50 +115,69 @@ export default async function ScholarProfilePage() {
   }
 
   return (
-    <main className="min-h-screen bg-emerald-50 px-4 py-12">
-      <div className="max-w-2xl mx-auto">
-        <h1 className="text-3xl font-bold text-emerald-800">My Scholar Profile</h1>
-        <p className="text-gray-600 mt-2">
-          Assalamu Alaikum, {profile.full_name}. Complete your profile so users can find you.
-        </p>
+    <main className="min-h-screen bg-linear-to-b from-emerald-50/70 via-white to-white">
+      <PageHeader
+        title="My Scholar Profile"
+        subtitle={`Assalamu Alaikum, ${profile.full_name}. Complete your profile so users can find you.`}
+      />
 
+      <div className="mx-auto max-w-2xl px-4 py-10">
         {/* Status box */}
-        <div className="mt-6">
+        <Reveal>
           {!scholarProfile && (
-            <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 text-blue-800">
-              You haven&apos;t submitted your profile yet. Fill in the form below.
-            </div>
+            <StatusBanner tone="info" icon={Info} title="Profile not submitted yet">
+              Fill in the form below to submit your profile for review.
+            </StatusBanner>
           )}
           {status === "pending" && (
-            <div className="rounded-xl border border-yellow-200 bg-yellow-50 p-4 text-yellow-800">
-              ⏳ Your profile is under review. The admin will verify your details soon.
-            </div>
+            <StatusBanner tone="pending" icon={Clock} title="Under review">
+              The admin will verify your details soon.
+            </StatusBanner>
           )}
           {status === "approved" && (
-            <div className="rounded-xl border border-emerald-200 bg-emerald-100 p-4 text-emerald-800">
-              ✅ Your profile is verified and visible to users. Editing it will send it for review again.
-            </div>
+            <StatusBanner tone="approved" icon={BadgeCheck} title="Verified and visible to users">
+              Editing your profile will send it for review again.
+            </StatusBanner>
           )}
           {status === "rejected" && (
-            <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
-              ❌ Your profile was not approved. Please update your details and submit again.
-            </div>
+            <StatusBanner tone="rejected" icon={XCircle} title="Profile not approved">
+              Please update your details and submit again.
+            </StatusBanner>
           )}
-        </div>
+        </Reveal>
 
         {/* Profile form */}
-        <div className="mt-6 bg-white rounded-2xl shadow-lg p-8">
-          <ScholarProfileForm userId={user.id} initialData={scholarProfile} />
-        </div>
+        <Reveal delay={0.1} className="mt-6">
+          <section className="rounded-3xl border border-white/70 bg-white/80 p-6 shadow-xl shadow-emerald-900/5 backdrop-blur sm:p-8">
+            <div className="mb-6 flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-gold-400/60">
+                <UserRound className="h-5 w-5" />
+              </span>
+              <h2 className="font-heading text-xl font-bold text-emerald-900">
+                Profile details
+              </h2>
+            </div>
+            <ScholarProfileForm userId={user.id} initialData={scholarProfile} />
+          </section>
+        </Reveal>
 
         {/* Certificates */}
-        <div className="mt-6 bg-white rounded-2xl shadow-lg p-8">
-          <h2 className="text-xl font-bold text-emerald-800">Certificates & Degrees</h2>
-          <p className="text-gray-500 text-sm mt-1 mb-6">
-            Upload proof of your qualifications. Only you and the admin can see these files.
-          </p>
-          <CertificateUploader userId={user.id} certificates={certificates} />
-        </div>
+        <Reveal delay={0.15} className="mt-6">
+          <section className="rounded-3xl border border-white/70 bg-white/80 p-6 shadow-xl shadow-emerald-900/5 backdrop-blur sm:p-8">
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-gold-400/60">
+                <Award className="h-5 w-5" />
+              </span>
+              <h2 className="font-heading text-xl font-bold text-emerald-900">
+                Certificates &amp; Degrees
+              </h2>
+            </div>
+            <p className="mb-6 mt-2 text-sm text-gray-500">
+              Upload proof of your qualifications. Only you and the admin can see these files.
+            </p>
+            <CertificateUploader userId={user.id} certificates={certificates} />
+          </section>
+        </Reveal>
       </div>
     </main>
   );

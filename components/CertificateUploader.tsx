@@ -2,6 +2,15 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import {
+  AlertCircle,
+  CheckCircle2,
+  ExternalLink,
+  FileText,
+  Loader2,
+  Trash2,
+  UploadCloud,
+} from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 type Certificate = {
@@ -13,6 +22,10 @@ type Certificate = {
 
 const MAX_SIZE = 5 * 1024 * 1024; // 5 MB
 const ALLOWED_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
+
+const labelClass = "block text-sm font-medium text-gray-700";
+const inputClass =
+  "mt-1.5 w-full rounded-xl border border-gray-200 bg-white/90 px-4 py-2.5 text-gray-900 placeholder:text-gray-400 shadow-sm transition focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/15";
 
 export default function CertificateUploader({
   userId,
@@ -113,69 +126,122 @@ export default function CertificateUploader({
     <div>
       <form onSubmit={handleUpload} className="space-y-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700">Certificate title</label>
+          <label className={labelClass}>Certificate title</label>
           <input
             type="text"
             required
             placeholder="e.g. Shahadat-ul-Aalamiyah, Ijazah in Hadith"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            className={inputClass}
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700">File (PDF, JPG, PNG, WEBP – max 5 MB)</label>
-          <input
-            type="file"
-            required
-            accept=".pdf,.jpg,.jpeg,.png,.webp"
-            onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-            className="mt-1 w-full text-sm text-gray-700 file:mr-4 file:rounded-lg file:border-0 file:bg-emerald-100 file:px-4 file:py-2 file:font-medium file:text-emerald-800 hover:file:bg-emerald-200"
-          />
+          <span className={labelClass}>File (PDF, JPG, PNG, WEBP – max 5 MB)</span>
+          <label className="mt-1.5 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-emerald-200 bg-emerald-50/50 px-4 py-6 text-center transition hover:border-gold-400 hover:bg-emerald-50 focus-within:border-emerald-500 focus-within:ring-4 focus-within:ring-emerald-500/15">
+            <UploadCloud className="h-8 w-8 text-emerald-600" />
+            {file ? (
+              <span className="max-w-full truncate text-sm font-medium text-emerald-900">
+                {file.name}
+              </span>
+            ) : (
+              <span className="text-sm text-gray-600">
+                <span className="font-semibold text-emerald-700">Click to choose a file</span>
+              </span>
+            )}
+            <input
+              type="file"
+              required
+              accept=".pdf,.jpg,.jpeg,.png,.webp"
+              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+              className="sr-only"
+            />
+          </label>
         </div>
 
-        {error && <p className="text-red-600 text-sm">{error}</p>}
-        {message && <p className="text-emerald-700 text-sm font-medium">{message}</p>}
+        {error && (
+          <div
+            role="alert"
+            className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          >
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>{error}</span>
+          </div>
+        )}
+        {message && (
+          <div
+            role="status"
+            className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800"
+          >
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>{message}</span>
+          </div>
+        )}
 
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded-lg bg-emerald-600 py-3 text-white font-semibold hover:bg-emerald-700 disabled:opacity-50"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-linear-to-r from-emerald-700 to-teal-600 py-3 font-semibold text-white shadow-lg shadow-emerald-900/20 transition hover:-translate-y-0.5 hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-gold-400/40 disabled:translate-y-0 disabled:opacity-60"
         >
-          {loading ? "Uploading..." : "Upload Certificate"}
+          {loading ? (
+            <>
+              <Loader2 className="h-5 w-5 animate-spin" />
+              Uploading...
+            </>
+          ) : (
+            <>
+              <UploadCloud className="h-5 w-5" />
+              Upload Certificate
+            </>
+          )}
         </button>
       </form>
 
       <div className="mt-8">
-        <h3 className="font-semibold text-gray-800">Your certificates ({certificates.length})</h3>
+        <h3 className="font-semibold text-gray-800">
+          Your certificates ({certificates.length})
+        </h3>
 
         {certificates.length === 0 ? (
-          <p className="text-gray-500 text-sm mt-2">No certificates uploaded yet.</p>
+          <p className="mt-2 text-sm text-gray-500">No certificates uploaded yet.</p>
         ) : (
           <ul className="mt-3 space-y-3">
             {certificates.map((cert) => (
               <li
                 key={cert.id}
-                className="flex items-center justify-between rounded-lg border border-gray-200 px-4 py-3"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white/70 px-4 py-3 transition hover:border-emerald-200 hover:shadow-md"
               >
-                <span className="text-gray-800">📄 {cert.title}</span>
-                <div className="flex items-center gap-4">
+                <span className="flex min-w-0 items-center gap-3 text-gray-800">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700 ring-1 ring-gold-400/60">
+                    <FileText className="h-4 w-4" />
+                  </span>
+                  <span className="truncate">{cert.title}</span>
+                </span>
+
+                <div className="flex items-center gap-2">
                   {cert.url && (
                     <a
                       href={cert.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-emerald-700 font-medium hover:underline"
+                      className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-emerald-700 transition hover:bg-emerald-50"
                     >
+                      <ExternalLink className="h-4 w-4" />
                       View
                     </a>
                   )}
                   <button
+                    type="button"
                     onClick={() => handleDelete(cert)}
                     disabled={deletingId === cert.id}
-                    className="text-red-600 font-medium hover:underline disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-red-600 transition hover:bg-red-50 disabled:opacity-50"
                   >
+                    {deletingId === cert.id ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Trash2 className="h-4 w-4" />
+                    )}
                     {deletingId === cert.id ? "Deleting..." : "Delete"}
                   </button>
                 </div>
