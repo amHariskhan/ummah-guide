@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
+import { ArrowLeft } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import ChatWindow from "@/components/ChatWindow";
 
@@ -57,12 +58,15 @@ export default async function ChatPage({
     .maybeSingle();
 
   const otherName = other?.full_name ?? "User";
-   const { data: myProfile } = await supabase
+
+  // Am I blocked? (the chat shows a notice instead of the message box)
+  const { data: myProfile } = await supabase
     .from("profiles")
     .select("is_blocked")
     .eq("id", user.id)
     .single();
-    // Opening the chat = I have read it
+
+  // Opening the chat = I have read it
   await supabase.rpc("mark_conversation_read", { qid: questionId });
 
   // All messages, oldest first
@@ -73,27 +77,33 @@ export default async function ChatPage({
     .order("created_at", { ascending: true });
 
   return (
-    <main className="min-h-screen bg-emerald-50 px-4 py-8">
-      <div className="max-w-3xl mx-auto">
-        <Link href="/chats" className="text-emerald-700 font-medium hover:underline">
-          ← All messages
+    <main className="min-h-screen bg-linear-to-b from-emerald-100/70 via-emerald-50 to-white px-4 py-8">
+      <div className="mx-auto max-w-3xl">
+        <Link
+          href="/chats"
+          className="inline-flex items-center gap-2 font-medium text-emerald-700 transition-colors hover:text-emerald-900"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          All messages
         </Link>
 
-        <div className="mt-4 bg-white rounded-2xl shadow-lg overflow-hidden">
+        <div className="mt-4 overflow-hidden rounded-3xl border border-emerald-100 bg-white/80 shadow-xl shadow-emerald-900/10 backdrop-blur">
           {/* Header */}
-          <div className="flex items-center gap-4 px-5 py-4 border-b border-gray-100">
-            <div className="w-12 h-12 shrink-0 rounded-full bg-emerald-600 text-white flex items-center justify-center text-lg font-bold">
+          <div className="flex items-center gap-4 border-b border-emerald-100 px-5 py-4">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-emerald-600 to-teal-500 text-lg font-bold text-white ring-2 ring-gold-400/70">
               {otherName.charAt(0).toUpperCase()}
             </div>
-            <div className="flex-1 min-w-0">
-              <p className="font-semibold text-gray-900 truncate">{otherName}</p>
-              <p className="text-sm text-emerald-800 truncate">{question.title}</p>
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-semibold text-gray-900">{otherName}</p>
+              <p className="truncate text-sm font-medium text-emerald-800">
+                {question.title}
+              </p>
             </div>
             <span
-              className={`text-xs shrink-0 rounded-full px-3 py-1 ${
+              className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${
                 question.status === "answered"
                   ? "bg-emerald-100 text-emerald-800"
-                  : "bg-yellow-100 text-yellow-800"
+                  : "bg-gold-300 text-emerald-950"
               }`}
             >
               {question.status === "answered" ? "Answered" : "Open"}

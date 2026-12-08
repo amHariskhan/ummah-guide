@@ -11,16 +11,16 @@ export function Skeleton({ className = "" }: { className?: string }) {
   );
 }
 
-// Looks like the dark emerald PageHeader banner, so there is no visual jump
+// Same size and centering as the real PageHeader banner, so nothing jumps
 export function HeaderSkeleton() {
   return (
     <div
       aria-hidden="true"
-      className="bg-linear-to-br from-emerald-950 via-emerald-900 to-teal-800 px-4 py-14"
+      className="bg-linear-to-br from-emerald-950 via-emerald-900 to-teal-800 px-6 py-16 md:py-20"
     >
-      <div className="mx-auto max-w-6xl space-y-3">
-        <div className="h-9 w-64 max-w-full animate-pulse rounded-xl bg-white/15" />
-        <div className="h-4 w-96 max-w-full animate-pulse rounded-lg bg-white/10" />
+      <div className="mx-auto flex max-w-6xl flex-col items-center">
+        <div className="h-10 w-72 max-w-full animate-pulse rounded-xl bg-white/15 md:h-12" />
+        <div className="mb-1 mt-5 h-5 w-96 max-w-full animate-pulse rounded-lg bg-white/10" />
       </div>
     </div>
   );

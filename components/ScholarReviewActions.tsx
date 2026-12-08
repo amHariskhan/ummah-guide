@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Check, Loader2, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 export default function ScholarReviewActions({
@@ -51,9 +52,14 @@ export default function ScholarReviewActions({
           <button
             onClick={() => updateStatus("approved")}
             disabled={loading !== null}
-            className="rounded-lg bg-emerald-600 px-5 py-2 text-white font-semibold hover:bg-emerald-700 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-5 py-2 font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-50"
           >
-            {loading === "approved" ? "Approving..." : "✓ Approve"}
+            {loading === "approved" ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Check className="h-4 w-4" />
+            )}
+            {loading === "approved" ? "Approving..." : "Approve"}
           </button>
         )}
 
@@ -61,18 +67,23 @@ export default function ScholarReviewActions({
           <button
             onClick={() => updateStatus("rejected")}
             disabled={loading !== null}
-            className="rounded-lg border border-red-500 px-5 py-2 text-red-600 font-semibold hover:bg-red-50 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg border border-red-500 px-5 py-2 font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
           >
+            {loading === "rejected" ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <X className="h-4 w-4" />
+            )}
             {loading === "rejected"
               ? "Saving..."
               : status === "approved"
               ? "Revoke Approval"
-              : "✕ Reject"}
+              : "Reject"}
           </button>
         )}
       </div>
 
-      {error && <p className="text-red-600 text-sm mt-2">{error}</p>}
+      {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
     </div>
   );
 }
