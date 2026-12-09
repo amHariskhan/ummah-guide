@@ -140,8 +140,11 @@ export default function ChatWindow({
       return;
     }
 
-    addMessage(data);
+      addMessage(data);
     setText("");
+
+    // Asker wrote after "answered": the database reopens the chat, so refresh the header
+    if (!isScholar && status === "answered") router.refresh();
   }
 
   // Enter = send, Shift+Enter = new line (like WhatsApp Web)

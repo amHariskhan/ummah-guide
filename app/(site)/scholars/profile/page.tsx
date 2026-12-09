@@ -88,7 +88,10 @@ export default async function ScholarProfilePage() {
     .eq("id", user.id)
     .maybeSingle();
 
-  const status = scholarProfile?.status;
+    // The signup trigger creates an EMPTY scholar row (status "pending").
+  // Until the form is saved (specialty is required), it counts as "not submitted".
+  const submitted = !!scholarProfile?.specialty;
+  const status = submitted ? scholarProfile?.status : undefined;
 
   // Get this scholar's certificates
   const { data: certRows } = await supabase
@@ -124,7 +127,7 @@ export default async function ScholarProfilePage() {
       <div className="mx-auto max-w-2xl px-4 py-10">
         {/* Status box */}
         <Reveal>
-          {!scholarProfile && (
+          {!submitted && (
             <StatusBanner tone="info" icon={Info} title="Profile not submitted yet">
               Fill in the form below to submit your profile for review.
             </StatusBanner>

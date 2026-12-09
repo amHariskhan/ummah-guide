@@ -92,8 +92,7 @@ export default async function AdminPage({
     { count: userCount },
     { count: questionCount },
   ] = await Promise.all([
-    supabase.from("scholar_profiles").select("*", { count: "exact", head: true }).eq("status", "pending"),
-    supabase.from("scholar_profiles").select("*", { count: "exact", head: true }).eq("status", "approved"),
+    supabase.from("scholar_profiles").select("*", { count: "exact", head: true }).eq("status", "pending").not("specialty", "is", null),    supabase.from("scholar_profiles").select("*", { count: "exact", head: true }).eq("status", "approved"),
     supabase.from("scholar_profiles").select("*", { count: "exact", head: true }).eq("status", "rejected"),
     supabase.from("profiles").select("*", { count: "exact", head: true }),
     supabase.from("questions").select("*", { count: "exact", head: true }),
@@ -109,7 +108,8 @@ export default async function AdminPage({
   const { data: scholars } = await supabase
     .from("scholar_profiles")
     .select("id, specialty, qualification, experience_years, bio, status")
-    .eq("status", activeTab);
+        .eq("status", activeTab)
+    .not("specialty", "is", null);
 
   const ids = scholars?.map((s) => s.id) ?? [];
 
