@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { ArrowLeft, Lock, User, ShieldCheck, Calendar, MessageSquare } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import AdminHeader from "@/components/admin/AdminHeader";
+import BlockUserButton from "@/components/admin/BlockUserButton";
 
 // Full date + time in Pakistan time, e.g. "14 Oct 2026, 3:45 pm"
 function fullTime(date: string) {
@@ -62,11 +63,15 @@ export default async function AdminChatDetailPage({
   // 3. Names of the two people
   const { data: people } = await supabase
     .from("profiles")
-    .select("id, full_name")
+      .select("id, full_name, is_blocked")
     .in("id", [question.user_id, question.scholar_id]);
 
   const names = new Map<string, string>();
-  people?.forEach((p) => names.set(p.id, p.full_name ?? "No name"));
+  const blocked = new Map<string, boolean>();
+  people?.forEach((p) => {
+    names.set(p.id, p.full_name ?? "No name");
+    blocked.set(p.id, p.is_blocked);
+  });
 
   const askerName = names.get(question.user_id) ?? "Unknown";
   const scholarName = names.get(question.scholar_id) ?? "Unknown";
@@ -169,8 +174,38 @@ export default async function AdminChatDetailPage({
                   : "bg-amber-100 text-amber-700"
               }`}
             >
-              {question.status}
+                            {question.status}
             </span>
+          </div>
+
+          {/* Moderation */}
+          <div className="mt-5 border-t border-gray-100 pt-4">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+              Moderation
+            </h3>
+            <ul className="mt-3 space-y-3">
+              {[
+                { id: question.user_id, label: "User", name: askerName },
+                { id: question.scholar_id, label: "Scholar", name: scholarName },
+              ].map((p) => (
+                <li key={p.id} className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-gray-900">{p.name}</p>
+                    <p className="text-xs text-gray-500">
+                      {p.label}:{" "}
+                      <span className={blocked.get(p.id) ? "text-red-600" : "text-emerald-700"}>
+                        {blocked.get(p.id) ? "Blocked" : "Active"}
+                      </span>
+                    </p>
+                  </div>
+                  <BlockUserButton
+                    userId={p.id}
+                    userName={p.name}
+                    isBlocked={blocked.get(p.id) ?? false}
+                  />
+                </li>
+              ))}
+            </ul>
           </div>
         </aside>
       </div>
