@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { GraduationCap, Clock, ArrowRight, BadgeCheck } from "lucide-react";
+import Avatar from "@/components/Avatar";
 
 type Props = {
   id: string;
   name: string;
+  avatarPath?: string | null;
   specialty: string;
   qualification?: string | null;
   experienceYears?: number | null;
@@ -13,6 +15,7 @@ type Props = {
 export default function ScholarCard({
   id,
   name,
+  avatarPath,
   specialty,
   qualification,
   experienceYears,
@@ -24,9 +27,7 @@ export default function ScholarCard({
       className="group relative block h-full rounded-3xl border border-emerald-100 bg-white p-7 shadow-sm transition duration-300 hover:-translate-y-2 hover:border-gold-300 hover:shadow-xl hover:shadow-emerald-900/10"
     >
       <div className="flex items-center gap-4">
-        <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-emerald-700 to-teal-600 font-heading text-2xl font-bold text-white ring-2 ring-gold-400/70">
-          {name.charAt(0).toUpperCase()}
-        </span>
+        <Avatar name={name} path={avatarPath} className="h-16 w-16 text-2xl" />
         <div className="min-w-0">
           <h3 className="truncate text-lg font-semibold text-emerald-950">
             {name}

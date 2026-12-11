@@ -2,6 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import LogoutButton from "./LogoutButton";
+import Avatar from "./Avatar";
 import MobileMenu from "./MobileMenu";
 import UnreadProvider, { UnreadBadge } from "./UnreadProvider";
 
@@ -19,17 +20,19 @@ export default async function Navbar() {
 
   let fullName = "";
   let role = "";
+  let avatarPath: string | null = null;
   let totalUnread = 0;
 
   if (user) {
     const { data: profile } = await supabase
       .from("profiles")
-      .select("full_name, role")
+      .select("full_name, role, avatar_path")
       .eq("id", user.id)
       .single();
 
     fullName = profile?.full_name ?? "";
     role = profile?.role ?? "";
+    avatarPath = profile?.avatar_path ?? null;
 
     // Starting value for the live badge (only users and scholars chat)
     if (role === "user" || role === "scholar") {
@@ -93,10 +96,17 @@ export default async function Navbar() {
             <div className="hidden items-center gap-3 md:flex">
               {user ? (
                 <>
-                  <span className="hidden text-gray-700 lg:block">
-                    Assalamu Alaikum,{" "}
-                    <span className="font-semibold text-emerald-900">{fullName}</span>
-                  </span>
+                                   <Link
+                    href="/account"
+                    aria-label="My account"
+                    className="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-3 transition-colors hover:bg-emerald-50"
+                  >
+                    <Avatar name={fullName} path={avatarPath} className="h-9 w-9 text-sm" />
+                    <span className="hidden text-gray-700 lg:block">
+                      Assalamu Alaikum,{" "}
+                      <span className="font-semibold text-emerald-900">{fullName}</span>
+                    </span>
+                  </Link>
                   <LogoutButton />
                 </>
               ) : (

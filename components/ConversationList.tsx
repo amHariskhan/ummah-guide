@@ -7,12 +7,14 @@ import { motion } from "motion/react";
 import { MessageCircle } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { formatChatTime } from "@/lib/format";
+import Avatar from "@/components/Avatar";
 
 export type ConversationItem = {
   id: number;
   title: string;
   status: string;
   otherName: string;
+  otherAvatar: string | null;
   last_message_at: string;
   last_message_preview: string | null;
   last_sender_id: string | null;
@@ -170,9 +172,7 @@ export default function ConversationList({
               className="flex items-center gap-4 px-5 py-4 transition-colors hover:bg-emerald-50/70"
             >
               {/* Avatar */}
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-emerald-600 to-teal-500 text-lg font-bold text-white ring-2 ring-gold-400/70">
-                {c.otherName.charAt(0).toUpperCase()}
-              </div>
+                         <Avatar name={c.otherName} path={c.otherAvatar} className="h-12 w-12 text-lg" />
 
               {/* Text */}
               <div className="min-w-0 flex-1">

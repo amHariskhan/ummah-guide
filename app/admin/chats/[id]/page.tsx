@@ -60,10 +60,10 @@ export default async function AdminChatDetailPage({
 
   if (!question) notFound();
 
-  // 3. Names of the two people
+  // 3. Names + blocked status of the two people
   const { data: people } = await supabase
     .from("profiles")
-      .select("id, full_name, is_blocked")
+    .select("id, full_name, is_blocked")
     .in("id", [question.user_id, question.scholar_id]);
 
   const names = new Map<string, string>();
@@ -76,6 +76,11 @@ export default async function AdminChatDetailPage({
   const askerName = names.get(question.user_id) ?? "Unknown";
   const scholarName = names.get(question.scholar_id) ?? "Unknown";
   const messageCount = messages?.length ?? 0;
+
+  const participants = [
+    { id: question.user_id, label: "User", name: askerName },
+    { id: question.scholar_id, label: "Scholar", name: scholarName },
+  ];
 
   return (
     <>
@@ -174,7 +179,7 @@ export default async function AdminChatDetailPage({
                   : "bg-amber-100 text-amber-700"
               }`}
             >
-                            {question.status}
+              {question.status}
             </span>
           </div>
 
@@ -184,27 +189,23 @@ export default async function AdminChatDetailPage({
               Moderation
             </h3>
             <ul className="mt-3 space-y-3">
-              {[
-                { id: question.user_id, label: "User", name: askerName },
-                { id: question.scholar_id, label: "Scholar", name: scholarName },
-              ].map((p) => (
-                <li key={p.id} className="flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-gray-900">{p.name}</p>
-                    <p className="text-xs text-gray-500">
-                      {p.label}:{" "}
-                      <span className={blocked.get(p.id) ? "text-red-600" : "text-emerald-700"}>
-                        {blocked.get(p.id) ? "Blocked" : "Active"}
-                      </span>
-                    </p>
-                  </div>
-                  <BlockUserButton
-                    userId={p.id}
-                    userName={p.name}
-                    isBlocked={blocked.get(p.id) ?? false}
-                  />
-                </li>
-              ))}
+              {participants.map((p) => {
+                const isBlocked = blocked.get(p.id) ?? false;
+                return (
+                  <li key={p.id} className="flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-gray-900">{p.name}</p>
+                      <p className="text-xs text-gray-500">
+                        {p.label}:{" "}
+                        <span className={isBlocked ? "text-red-600" : "text-emerald-700"}>
+                          {isBlocked ? "Blocked" : "Active"}
+                        </span>
+                      </p>
+                    </div>
+                    <BlockUserButton userId={p.id} userName={p.name} isBlocked={isBlocked} />
+                  </li>
+                );
+              })}
             </ul>
           </div>
         </aside>

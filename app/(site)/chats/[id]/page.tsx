@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { ArrowLeft } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import ChatWindow from "@/components/ChatWindow";
+import Avatar from "@/components/Avatar";
 
 export default async function ChatPage({
   params,
@@ -53,7 +54,7 @@ export default async function ChatPage({
   const otherId = isScholar ? question.user_id : question.scholar_id;
   const { data: other } = await supabase
     .from("profiles")
-    .select("full_name")
+      .select("full_name, avatar_path")
     .eq("id", otherId)
     .maybeSingle();
 
@@ -90,9 +91,7 @@ export default async function ChatPage({
         <div className="mt-4 overflow-hidden rounded-3xl border border-emerald-100 bg-white/80 shadow-xl shadow-emerald-900/10 backdrop-blur">
           {/* Header */}
           <div className="flex items-center gap-4 border-b border-emerald-100 px-5 py-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-emerald-600 to-teal-500 text-lg font-bold text-white ring-2 ring-gold-400/70">
-              {otherName.charAt(0).toUpperCase()}
-            </div>
+                       <Avatar name={otherName} path={other?.avatar_path} className="h-12 w-12 text-lg" />
             <div className="min-w-0 flex-1">
               <p className="truncate font-semibold text-gray-900">{otherName}</p>
               <p className="truncate text-sm font-medium text-emerald-800">

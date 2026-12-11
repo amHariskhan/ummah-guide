@@ -27,11 +27,15 @@ export default async function ScholarsPage({
   const ids = all.map((s) => s.id);
 
   const { data: profiles } = ids.length
-    ? await supabase.from("profiles").select("id, full_name").in("id", ids)
+    ? await supabase.from("profiles").select("id, full_name, avatar_path").in("id", ids)
     : { data: [] };
 
   const names = new Map<string, string>();
-  (profiles ?? []).forEach((p) => names.set(p.id, p.full_name));
+  const avatars = new Map<string, string | null>();
+  (profiles ?? []).forEach((p) => {
+    names.set(p.id, p.full_name);
+    avatars.set(p.id, p.avatar_path);
+  });
 
   const specialties = [...new Set(all.map((s) => s.specialty as string))].sort();
 
@@ -116,7 +120,8 @@ export default async function ScholarsPage({
                 <Reveal key={s.id} delay={(i % 3) * 0.1}>
                   <ScholarCard
                     id={s.id}
-                    name={names.get(s.id) ?? "Scholar"}
+                                        name={names.get(s.id) ?? "Scholar"}
+                    avatarPath={avatars.get(s.id) ?? null}
                     specialty={s.specialty}
                     qualification={s.qualification}
                     experienceYears={s.experience_years}

@@ -87,6 +87,12 @@ export default function MobileMenu({
               </Link>
             )}
 
+                       {isLoggedIn && (
+              <Link href="/account" onClick={close} className={linkClass}>
+                My Account
+              </Link>
+            )}
+
             <div className="mt-3 border-t border-emerald-100 pt-4">
               {isLoggedIn ? (
                 <div className="px-4">{logoutButton}</div>

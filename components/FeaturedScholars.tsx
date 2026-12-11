@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { GraduationCap, Clock, ArrowRight, BadgeCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import Reveal from "./Reveal";
+import Avatar from "./Avatar";
 
 export default async function FeaturedScholars() {
   await connection();
@@ -19,11 +20,15 @@ export default async function FeaturedScholars() {
   const ids = (scholars ?? []).map((s) => s.id);
 
   const { data: profiles } = ids.length
-    ? await supabase.from("profiles").select("id, full_name").in("id", ids)
+      ? await supabase.from("profiles").select("id, full_name, avatar_path").in("id", ids)
     : { data: [] };
 
   const names = new Map<string, string>();
-  (profiles ?? []).forEach((p) => names.set(p.id, p.full_name));
+  const avatars = new Map<string, string | null>();
+  (profiles ?? []).forEach((p) => {
+    names.set(p.id, p.full_name);
+    avatars.set(p.id, p.avatar_path);
+  });
 
   return (
     <section className="relative overflow-hidden bg-linear-to-b from-white to-emerald-50/70 py-24">
@@ -61,9 +66,7 @@ export default async function FeaturedScholars() {
                     className="group relative block h-full rounded-3xl border border-emerald-100 bg-white/80 p-7 shadow-sm backdrop-blur-md transition duration-300 hover:-translate-y-2 hover:border-gold-300 hover:shadow-xl hover:shadow-emerald-900/10"
                   >
                     <div className="flex items-center gap-4">
-                      <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-emerald-700 to-teal-600 font-heading text-2xl font-bold text-white ring-2 ring-gold-400/70">
-                        {name.charAt(0).toUpperCase()}
-                      </span>
+                                          <Avatar name={name} path={avatars.get(s.id)} className="h-16 w-16 text-2xl" />
                       <div className="min-w-0">
                         <h3 className="truncate text-lg font-semibold text-emerald-950">
                           {name}

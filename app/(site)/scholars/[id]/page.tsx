@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import Reveal from "@/components/Reveal";
+import Avatar from "@/components/Avatar";
 
 export default async function ScholarDetailPage({
   params,
@@ -28,7 +29,7 @@ export default async function ScholarDetailPage({
       .eq("id", id)
       .eq("status", "approved")
       .maybeSingle(),
-    supabase.from("profiles").select("full_name").eq("id", id).maybeSingle(),
+       supabase.from("profiles").select("full_name, avatar_path").eq("id", id).maybeSingle(),
   ]);
 
   if (!scholar) notFound();
@@ -58,9 +59,7 @@ export default async function ScholarDetailPage({
           </Link>
 
           <div className="mt-8 flex flex-col items-center gap-6 text-center sm:flex-row sm:text-left">
-            <span className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-emerald-600 to-teal-500 font-heading text-4xl font-bold text-white ring-4 ring-gold-400/70">
-              {name.charAt(0).toUpperCase()}
-            </span>
+                      <Avatar name={name} path={profile?.avatar_path} className="h-24 w-24 text-4xl" />
             <div className="min-w-0">
               <h1 className="font-heading text-3xl font-bold text-white md:text-4xl">
                 {name}

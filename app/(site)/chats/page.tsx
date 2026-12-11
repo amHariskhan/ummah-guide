@@ -43,15 +43,17 @@ export default async function ChatsPage() {
   );
 
   const nameMap: Record<string, string> = {};
+  const avatarMap: Record<string, string | null> = {};
 
   if (otherIds.length > 0) {
     const { data: names } = await supabase
       .from("profiles")
-      .select("id, full_name")
+      .select("id, full_name, avatar_path")
       .in("id", otherIds);
 
     names?.forEach((n) => {
       nameMap[n.id] = n.full_name;
+      avatarMap[n.id] = n.avatar_path;
     });
   }
 
@@ -61,7 +63,8 @@ export default async function ChatsPage() {
       id: c.id,
       title: c.title,
       status: c.status,
-      otherName: nameMap[otherId] ?? "User",
+           otherName: nameMap[otherId] ?? "User",
+      otherAvatar: avatarMap[otherId] ?? null,
       last_message_at: c.last_message_at,
       last_message_preview: c.last_message_preview,
       last_sender_id: c.last_sender_id,
