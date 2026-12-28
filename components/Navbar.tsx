@@ -9,6 +9,8 @@ import UnreadProvider, { UnreadBadge } from "./UnreadProvider";
 const navLink =
   "relative py-1 text-gray-700 transition-colors hover:text-emerald-800 after:absolute after:-bottom-0.5 after:left-0 after:h-0.5 after:w-0 after:rounded-full after:bg-gold-400 after:transition-all after:duration-300 hover:after:w-full";
 
+const roleLink = "font-semibold text-emerald-700 hover:text-emerald-900";
+
 export default async function Navbar() {
   await connection();
 
@@ -51,9 +53,9 @@ export default async function Navbar() {
       enabled={role === "user" || role === "scholar"}
     >
       <nav className="sticky top-0 z-50 border-b border-emerald-100/70 bg-white/80 backdrop-blur-lg">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3">
           {/* Logo */}
-          <Link href="/" className="group flex items-center gap-2.5">
+          <Link href="/" className="group flex shrink-0 items-center gap-2.5">
             <span className="flex h-10 w-10 items-center justify-center rounded-full bg-linear-to-br from-emerald-700 to-teal-600 font-heading text-lg font-bold text-white shadow-md shadow-emerald-700/30 ring-2 ring-gold-400/70 transition-transform group-hover:scale-105">
               U
             </span>
@@ -62,29 +64,25 @@ export default async function Navbar() {
             </span>
           </Link>
 
-          {/* Middle links (desktop) */}
-          <div className="hidden items-center gap-8 md:flex">
+          {/* Middle links (large screens) */}
+          <div className="hidden items-center gap-6 lg:flex">
             <Link href="/scholars" className={navLink}>Scholars</Link>
             <Link href="/#how-it-works" className={navLink}>How It Works</Link>
             <Link href="/about" className={navLink}>About</Link>
 
             {role === "admin" && (
-              <Link href="/admin" className="font-semibold text-emerald-700 hover:text-emerald-900">
-                Admin
-              </Link>
+              <Link href="/admin" className={roleLink}>Admin</Link>
             )}
 
             {role === "scholar" && (
-              <Link href="/scholars/profile" className="font-semibold text-emerald-700 hover:text-emerald-900">
-                My Profile
-              </Link>
+              <>
+                <Link href="/dashboard" className={roleLink}>Dashboard</Link>
+                <Link href="/scholars/profile" className={roleLink}>My Profile</Link>
+              </>
             )}
 
             {(role === "user" || role === "scholar") && (
-              <Link
-                href="/chats"
-                className="flex items-center gap-2 font-semibold text-emerald-700 hover:text-emerald-900"
-              >
+              <Link href="/chats" className={`flex items-center gap-2 ${roleLink}`}>
                 Messages
                 <UnreadBadge />
               </Link>
@@ -93,18 +91,17 @@ export default async function Navbar() {
 
           {/* Right side */}
           <div className="flex items-center gap-3">
-            <div className="hidden items-center gap-3 md:flex">
+            <div className="hidden items-center gap-3 lg:flex">
               {user ? (
                 <>
-                                   <Link
+                  <Link
                     href="/account"
                     aria-label="My account"
                     className="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-3 transition-colors hover:bg-emerald-50"
                   >
                     <Avatar name={fullName} path={avatarPath} className="h-9 w-9 text-sm" />
-                    <span className="hidden text-gray-700 lg:block">
-                      Assalamu Alaikum,{" "}
-                      <span className="font-semibold text-emerald-900">{fullName}</span>
+                    <span className="hidden max-w-40 truncate font-semibold text-emerald-900 xl:block">
+                      {fullName}
                     </span>
                   </Link>
                   <LogoutButton />
@@ -124,7 +121,7 @@ export default async function Navbar() {
               )}
             </div>
 
-            {/* Mobile menu (shown only on small screens) */}
+            {/* Mobile menu (small screens) */}
             <MobileMenu
               role={role}
               isLoggedIn={!!user}

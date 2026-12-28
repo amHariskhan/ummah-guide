@@ -33,7 +33,7 @@ export default function MobileMenu({
         onClick={() => setOpen(!open)}
         aria-label={open ? "Close menu" : "Open menu"}
         aria-expanded={open}
-        className="flex h-10 w-10 items-center justify-center rounded-full border border-emerald-100 bg-white text-emerald-800 transition-colors hover:bg-emerald-50 md:hidden"
+        className="flex h-10 w-10 items-center justify-center rounded-full border border-emerald-100 bg-white text-emerald-800 transition-colors hover:bg-emerald-50 lg:hidden"
       >
         {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
       </button>
@@ -45,7 +45,7 @@ export default function MobileMenu({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2 }}
-            className="absolute left-0 right-0 top-full border-b border-emerald-100 bg-white/95 px-4 pb-5 pt-3 shadow-xl backdrop-blur-lg md:hidden"
+            className="absolute left-0 right-0 top-full border-b border-emerald-100 bg-white/95 px-4 pb-5 pt-3 shadow-xl backdrop-blur-lg lg:hidden"
           >
             {isLoggedIn && (
               <p className="px-4 pb-3 text-sm text-gray-500">
@@ -70,9 +70,9 @@ export default function MobileMenu({
               </Link>
             )}
 
-            {role === "scholar" && (
-              <Link href="/scholars/profile" onClick={close} className={linkClass}>
-                My Profile
+                        {role === "scholar" && (
+              <Link href="/dashboard" onClick={close} className={linkClass}>
+                Dashboard
               </Link>
             )}
 
